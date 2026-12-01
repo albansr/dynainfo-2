@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { API_URL } from '@/core/config/constants';
+import { sessionAuthHeaders } from './sessionToken';
 
 /** A data filter value: a single value or several (serialized as repeated params). */
 export type FilterValue = string | number | string[] | number[] | undefined | null;
@@ -29,6 +30,7 @@ export function appendFilterParams(params: URLSearchParams, filters?: FilterMap)
 export async function downloadExcel(path: string, params: URLSearchParams, filename: string): Promise<void> {
   try {
     const response = await fetch(`${API_URL}${path}?${params.toString()}`, {
+      headers: sessionAuthHeaders(),
       credentials: 'include',
     });
 

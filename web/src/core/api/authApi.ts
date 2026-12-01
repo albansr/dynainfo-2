@@ -1,4 +1,5 @@
 import { API_URL } from '@/core/config/constants';
+import { sessionAuthHeaders } from './sessionToken';
 import type {
   SendOTPRequest,
   SendOTPResponse,
@@ -60,6 +61,7 @@ export const authApi = {
   async getSession(): Promise<GetSessionResponse> {
     const response = await fetch(`${API_URL}/api/auth/get-session`, {
       method: 'GET',
+      headers: sessionAuthHeaders(),
       credentials: 'include', // Important for cookies
     });
 
@@ -69,6 +71,7 @@ export const authApi = {
   async signOut(): Promise<void> {
     const response = await fetch(`${API_URL}/api/auth/sign-out`, {
       method: 'POST',
+      headers: sessionAuthHeaders(),
       credentials: 'include',
     });
 

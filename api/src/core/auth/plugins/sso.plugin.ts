@@ -157,8 +157,10 @@ export const dynaSSO = (): BetterAuthPlugin => {
             });
 
             // 5. Redirect to dashboard on the primary (production) web origin, so
-            // the redirect target stays a single valid URL.
-            const redirectUrl = `${primaryWebOrigin()}/dashboard`;
+            // the redirect target stays a single valid URL. The session token rides
+            // in the fragment (never sent to a server) for browsers that drop the
+            // cookie inside the iframe; the web app sends it back as a bearer token.
+            const redirectUrl = `${primaryWebOrigin()}/dashboard#session=${sessionToken}`;
 
             return new Response(null, {
               status: 302,

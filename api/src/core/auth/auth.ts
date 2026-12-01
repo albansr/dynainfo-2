@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { emailOTP } from 'better-auth/plugins';
+import { bearer, emailOTP } from 'better-auth/plugins';
 import { db } from '../db/postgres/client.js';
 import { users, session, verification } from '../db/postgres/schema.js';
 import { sendOTPEmail } from './email.service.js';
@@ -57,6 +57,9 @@ export const auth = betterAuth({
       disableSignUp: true,
     }),
     dynaSSO(), // Dyna system SSO with JWT validation
+    // Accept the session as `Authorization: Bearer <token>`: inside the Dyna
+    // Enterprise iframe, Safari/iPadOS blocks third-party cookies outright.
+    bearer(),
   ],
 
   // Session configuration

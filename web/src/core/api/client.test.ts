@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { apiBlob, apiClient, APIError } from './client';
 import { useAuthStore, type User } from '@/core/store/authStore';
+import { captureSessionTokenFromUrl, sessionAuthHeaders } from './sessionToken';
 
 const user: User = {
   id: 'u1', email: 'x@dyna.com', emailVerified: true, name: 'T', image: null,
@@ -30,6 +31,22 @@ describe('apiClient', () => {
     mockFetch(401, { detail: 'no session' });
     await expect(apiClient('/api/x')).rejects.toBeInstanceOf(APIError);
     expect(useAuthStore.getState().user).toBeNull();
+  });
+
+  it('sends the SSO session token as a bearer header, and forgets it on 401', async () => {
+    window.history.replaceState(null, '', '/dashboard#session=tok');
+    captureSessionTokenFromUrl();
+
+    mockFetch(200);
+    await apiClient('/api/x');
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer tok' }) })
+    );
+
+    mockFetch(401);
+    await expect(apiClient('/api/x')).rejects.toBeInstanceOf(APIError);
+    expect(sessionAuthHeaders()).toEqual({});
   });
 
   it('throws on other errors WITHOUT logging out', async () => {

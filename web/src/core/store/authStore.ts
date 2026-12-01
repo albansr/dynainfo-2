@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { clearSessionToken } from '@/core/api/sessionToken';
 
 export interface User {
   id: string;
@@ -104,8 +105,10 @@ export const useAuthStore = create<AuthStore>()(
       setError: (error) =>
         set({ error, isLoading: false }),
 
-      clearAuth: () =>
-        set(initialState),
+      clearAuth: () => {
+        clearSessionToken();
+        set(initialState);
+      },
 
       setRealRole: ({ dynaRole, scope, role }) =>
         set({ realDynaRole: dynaRole, realScope: scope, realRole: role }),

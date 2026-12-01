@@ -1,5 +1,6 @@
 import { API_URL } from '@/core/config/constants';
 import { useAuthStore } from '@/core/store/authStore';
+import { sessionAuthHeaders } from './sessionToken';
 
 export class APIError extends Error {
   status: number;
@@ -18,7 +19,7 @@ export class APIError extends Error {
 }
 
 /**
- * Fetch an API endpoint with the session cookie. Throws APIError on non-2xx;
+ * Fetch an API endpoint with the session (cookie, or bearer token in the iframe). Throws APIError on non-2xx;
  * a 401 means the session is invalid → the user is treated as logged out.
  */
 async function request(endpoint: string, options?: RequestInit): Promise<Response> {
@@ -29,6 +30,7 @@ async function request(endpoint: string, options?: RequestInit): Promise<Respons
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
+      ...sessionAuthHeaders(),
       ...options?.headers,
     },
   });
