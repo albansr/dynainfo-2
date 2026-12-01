@@ -132,6 +132,14 @@ export function canExport(dynaRole: string | null | undefined): boolean {
 }
 
 /**
+ * Whether a user may reload the budget from Configuración: Gerencia General
+ * (Dyna ADMIN) or a DynaInfo superadmin (user table role).
+ */
+export function canReloadBudget(dynaRole: string | null | undefined, role: string | null | undefined): boolean {
+  return dynaRole === 'ADMIN' || role === 'superadmin';
+}
+
+/**
  * Sidebar menu sections for a role. Full-access roles get the whole app menu;
  * distribution roles get the table-only distribution menu; channel roles get
  * the app menu filtered to their allowed paths; unknown roles get none.

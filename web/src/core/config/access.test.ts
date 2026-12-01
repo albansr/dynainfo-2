@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getRoleDataFilter,
   canExport,
+  canReloadBudget,
   getAllowedPresets,
   getAllowedYears,
   getRoleViewSections,
@@ -43,6 +44,21 @@ describe('canExport', () => {
     expect(canExport('ADMIN')).toBe(true);
     expect(canExport('MANAGER')).toBe(true);
     expect(canExport('BOARD')).toBe(true);
+  });
+});
+
+describe('canReloadBudget', () => {
+  it('is true for ADMIN and for a superadmin, whatever their DynaRole', () => {
+    expect(canReloadBudget('ADMIN', 'user')).toBe(true);
+    expect(canReloadBudget('SELLER', 'superadmin')).toBe(true);
+    expect(canReloadBudget(null, 'superadmin')).toBe(true);
+  });
+
+  it('is false for every other role', () => {
+    for (const dynaRole of ['MANAGER', 'BOARD', 'RETAIL', 'NEW_CHANNELS', 'DISTRIBUTION', 'SELLER', '', null, undefined]) {
+      expect(canReloadBudget(dynaRole, 'user')).toBe(false);
+      expect(canReloadBudget(dynaRole, 'admin')).toBe(false);
+    }
   });
 });
 
